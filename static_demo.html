@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedCare HMS – Patient Record Management System</title>
+  <meta name="description" content="MedCare HMS is a hospital management system for managing patient records, appointments, billing, prescriptions and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --sidebar-bg: #0d1b2a;
+      --sidebar-hover: #162032;
+      --sidebar-active: #1a73e8;
+      --sidebar-width: 240px;
+      --main-bg: #f0f4f8;
+      --card-bg: #ffffff;
+      --navbar-bg: #ffffff;
+      --text-primary: #1a2332;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --border: #e2e8f0;
+      --blue: #1a73e8;
+      --blue-light: #e8f0fe;
+      --green: #22c55e;
+      --green-light: #dcfce7;
+      --red: #ef4444;
+      --red-light: #fee2e2;
+      --amber: #f59e0b;
+      --amber-light: #fef3c7;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --teal: #0891b2;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.08);
+      --shadow-lg: 0 10px 40px rgba(0,0,0,.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--main-bg); color: var(--text-primary); overflow-x: hidden; }
+    button { cursor: pointer; font-family: inherit; border: none; outline: none; }
+    input, select, textarea { font-family: inherit; outline: none; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* ===== LAYOUT ===== */
+    .app-layout { display: flex; min-height: 100vh; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      transition: transform .3s ease;
+    }
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .logo-icon {
+      width: 36px; height: 36px; background: var(--blue);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .logo-text { display: flex; flex-direction: column; }
+    .logo-name { color: #fff; font-size: 14px; font-weight: 700; line-height: 1.2; }
+    .logo-sub { color: rgba(255,255,255,.4); font-size: 10px; font-weight: 400; }
+    .sidebar-nav { padding: 16px 12px; flex: 1; overflow-y: auto; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 12px; border-radius: var(--radius-sm);
+      color: rgba(255,255,255,.55); font-size: 13.5px; font-weight: 500;
+      cursor: pointer; transition: all .2s ease; margin-bottom: 2px;
+      position: relative;
+    }
+    .nav-item:hover { background: var(--sidebar-hover); color: rgba(255,255,255,.85); }
+    .nav-item.active {
+      background: var(--sidebar-active); color: #fff;
+      box-shadow: 0 4px 14px rgba(26,115,232,.35);
+    }
+    .nav-item .nav-icon { font-size: 16px; width: 18px; text-align: center; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto; background: var(--red);
+      color: #fff; font-size: 10px; font-weight: 700;
+      padding: 2px 6px; border-radius: 20px;
+    }
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+    .logout-btn {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 12px; border-radius: var(--radius-sm);
+      color: #ef4444; font-size: 13.5px; font-weight: 500;
+      cursor: pointer; transition: all .2s ease; width: 100%;
+      background: transparent;
+    }
+    .logout-btn:hover { background: rgba(239,68,68,.1); }
+
+    /* ===== MAIN CONTENT ===== */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      flex: 1; display: flex; flex-direction: column; min-height: 100vh;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      background: var(--navbar-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      height: 64px;
+      display: flex; align-items: center; gap: 16px;
+      position: sticky; top: 0; z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+    .menu-toggle {
+      background: none; padding: 8px; border-radius: var(--radius-sm);
+      color: var(--text-secondary); font-size: 18px;
+      display: none;
+    }
+    .search-wrapper {
+      flex: 1; max-width: 420px;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--main-bg); border-radius: 10px;
+      padding: 10px 16px; border: 1px solid var(--border);
+      transition: border-color .2s;
+    }
+    .search-wrapper:focus-within { border-color: var(--blue); }
+    .search-wrapper input {
+      background: none; border: none; font-size: 13.5px;
+      color: var(--text-primary); width: 100%;
+    }
+    .search-wrapper input::placeholder { color: var(--text-muted); }
+    .search-icon { color: var(--text-muted); font-size: 15px; }
+    .navbar-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+    .notif-btn {
+      position: relative; background: var(--main-bg);
+      border: 1px solid var(--border); border-radius: 10px;
+      width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+      color: var(--text-secondary); font-size: 17px; cursor: pointer;
+      transition: all .2s;
+    }
+    .notif-btn:hover { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+    .notif-dot {
+      position: absolute; top: 8px; right: 8px;
+      width: 8px; height: 8px; background: var(--red); border-radius: 50%;
+      border: 2px solid #fff;
+    }
+    .user-avatar-btn {
+      display: flex; align-items: center; gap: 10px;
+      background: none; border: none; cursor: pointer; padding: 4px;
+      border-radius: 10px; transition: background .2s;
+    }
+    .user-avatar-btn:hover { background: var(--main-bg); }
+    .avatar-circle {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .user-info { text-align: left; }
+    .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); line-height: 1.2; }
+    .user-role { font-size: 11px; color: var(--text-muted); }
+
+    /* ===== PAGE CONTENT ===== */
+    .page-content { padding: 28px; flex: 1; }
+    .page-header { margin-bottom: 24px; }
+    .page-title { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+    .page-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+    .page-header-row { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--card-bg); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 20px 0;
+    }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .card-body { padding: 20px; }
+
+    /* ===== STAT CARDS ===== */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card-bg); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 12px;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; }
+    .stat-icon-wrap {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .stat-trend { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+    .trend-up { color: var(--green); }
+    .trend-down { color: var(--red); }
+    .stat-value { font-size: 28px; font-weight: 800; color: var(--text-primary); }
+    .stat-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+
+    /* ===== DASHBOARD CHARTS GRID ===== */
+    .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .charts-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .chart-card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); padding: 20px; }
+    .chart-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .chart-subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+    .chart-container { position: relative; }
+
+    /* ===== TABLES ===== */
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left; padding: 13px 16px;
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .5px; color: var(--text-muted);
+      background: var(--main-bg); border-bottom: 1px solid var(--border);
+    }
+    thead th:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+    thead th:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    tbody tr { transition: background .15s; border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(26,115,232,.03); }
+    tbody td { padding: 14px 16px; font-size: 13.5px; color: var(--text-primary); }
+
+    /* ===== PATIENT ROW ===== */
+    .patient-cell { display: flex; align-items: center; gap: 10px; }
+    .patient-name { font-weight: 600; font-size: 13.5px; }
+    .patient-id { font-size: 11px; color: var(--text-muted); }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 11.5px; font-weight: 600;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .badge-green { background: var(--green-light); color: #15803d; }
+    .badge-green .badge-dot { background: var(--green); }
+    .badge-red { background: var(--red-light); color: #b91c1c; }
+    .badge-red .badge-dot { background: var(--red); }
+    .badge-amber { background: var(--amber-light); color: #92400e; }
+    .badge-amber .badge-dot { background: var(--amber); }
+    .badge-blue { background: var(--blue-light); color: #1e40af; }
+    .badge-blue .badge-dot { background: var(--blue); }
+    .badge-purple { background: var(--purple-light); color: #5b21b6; }
+    .badge-teal { background: #ccfbf1; color: #0f766e; }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    /* ===== ACTION BUTTONS ===== */
+    .action-btns { display: flex; align-items: center; gap: 6px; }
+    .action-btn {
+      width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--card-bg); color: var(--text-secondary); font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s; cursor: pointer;
+    }
+    .action-btn:hover { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+    .action-btn.delete:hover { background: var(--red-light); border-color: var(--red); color: var(--red); }
+
+    /* ===== PRIMARY BUTTON ===== */
+    .btn-primary {
+      background: var(--blue); color: #fff;
+      padding: 10px 20px; border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: all .2s; box-shadow: 0 2px 10px rgba(26,115,232,.3);
+    }
+    .btn-primary:hover { background: #1558b0; box-shadow: 0 4px 16px rgba(26,115,232,.4); transform: translateY(-1px); }
+    .btn-outline {
+      background: var(--card-bg); color: var(--text-primary);
+      padding: 10px 18px; border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 600; border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: all .2s;
+    }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* ===== FILTER TABS ===== */
+    .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-tab {
+      padding: 8px 16px; border-radius: 20px;
+      font-size: 13px; font-weight: 500;
+      border: 1px solid var(--border); background: var(--card-bg);
+      color: var(--text-secondary); cursor: pointer; transition: all .2s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .filter-tab:hover { border-color: var(--blue); color: var(--blue); }
+    .filter-tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .filter-count {
+      background: rgba(255,255,255,.25); color: inherit;
+      font-size: 11px; padding: 1px 6px; border-radius: 10px;
+    }
+    .filter-tab:not(.active) .filter-count { background: var(--main-bg); }
+
+    /* ===== PRESCRIPTION CARDS ===== */
+    .rx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 20px; }
+    .rx-card {
+      background: var(--card-bg); border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+      padding: 22px; transition: transform .2s, box-shadow .2s;
+    }
+    .rx-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .rx-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .rx-id-row { display: flex; align-items: center; gap: 10px; }
+    .rx-icon { color: var(--blue); font-size: 18px; }
+    .rx-id { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .rx-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .rx-meta-item { display: flex; flex-direction: column; gap: 2px; }
+    .rx-meta-label { font-size: 11px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+    .rx-meta-value { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .rx-meds-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 8px; }
+    .rx-meds { display: flex; flex-wrap: wrap; gap: 6px; }
+    .med-chip {
+      background: var(--blue-light); color: var(--blue);
+      padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    }
+    .rx-divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+    /* ===== BILLING TABLE AMOUNTS ===== */
+    .amount-paid { color: var(--green); font-weight: 600; }
+    .amount-partial { color: var(--amber); font-weight: 600; }
+    .amount-overdue { color: var(--red); font-weight: 600; }
+
+    /* ===== SETTINGS PAGE ===== */
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .settings-section { background: var(--card-bg); border-radius: var(--radius); padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+    .settings-section-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .settings-section-sub { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .form-group:last-of-type { margin-bottom: 0; }
+    .form-label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .4px; }
+    .form-input {
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); font-size: 13.5px;
+      color: var(--text-primary); background: var(--card-bg);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,115,232,.1); }
+    .form-select {
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); font-size: 13.5px;
+      color: var(--text-primary); background: var(--card-bg);
+      appearance: none; cursor: pointer;
+      transition: border-color .2s;
+    }
+    .form-select:focus { border-color: var(--blue); }
+    .data-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .data-action-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--card-bg);
+      cursor: pointer; transition: all .2s;
+    }
+    .data-action-btn:hover { border-color: var(--blue); background: var(--blue-light); }
+    .data-action-btn.danger:hover { border-color: var(--red); background: var(--red-light); }
+    .data-action-icon { font-size: 18px; }
+    .data-action-text { display: flex; flex-direction: column; }
+    .data-action-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .data-action-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    /* ===== REPORTS ===== */
+    .reports-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .report-stat { background: var(--card-bg); border-radius: var(--radius); padding: 20px; border: 1px solid var(--border); }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.5);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; backdrop-filter: blur(4px);
+      animation: fadeIn .2s ease;
+    }
+    .modal {
+      background: var(--card-bg); border-radius: 16px;
+      width: 100%; max-width: 540px; box-shadow: var(--shadow-lg);
+      animation: slideUp .3s ease;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 24px 18px; border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-close {
+      width: 32px; height: 32px; border-radius: var(--radius-sm);
+      background: var(--main-bg); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; cursor: pointer; color: var(--text-secondary);
+      transition: all .2s;
+    }
+    .modal-close:hover { background: var(--red-light); border-color: var(--red); color: var(--red); }
+    .modal-body { padding: 22px 24px; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* ===== NOTIFICATION DROPDOWN ===== */
+    .dropdown-container { position: relative; }
+    .notif-dropdown {
+      position: absolute; top: calc(100% + 10px); right: 0;
+      width: 320px; background: var(--card-bg); border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+      z-index: 150; animation: slideDown .2s ease;
+      overflow: hidden;
+    }
+    .notif-dropdown-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+    }
+    .notif-dropdown-title { font-size: 13.5px; font-weight: 700; }
+    .notif-item {
+      display: flex; gap: 12px; padding: 12px 16px;
+      border-bottom: 1px solid var(--border); transition: background .15s; cursor: pointer;
+    }
+    .notif-item:last-child { border-bottom: none; }
+    .notif-item:hover { background: var(--main-bg); }
+    .notif-item.unread { background: var(--blue-light); }
+    .notif-item-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .notif-item-text { display: flex; flex-direction: column; gap: 2px; }
+    .notif-item-title { font-size: 13px; font-weight: 600; }
+    .notif-item-time { font-size: 11px; color: var(--text-muted); }
+
+    /* ===== PAGE INDICATOR ===== */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .empty-state-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-state-text { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
+    .empty-state-sub { font-size: 13px; margin-top: 6px; }
+
+    /* ===== MEDICAL RECORDS ===== */
+    .records-filters { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .records-search { flex: 1; min-width: 240px; display: flex; align-items: center; gap: 10px; background: var(--card-bg); border-radius: var(--radius-sm); padding: 9px 14px; border: 1px solid var(--border); }
+    .records-search input { background: none; border: none; font-size: 13.5px; color: var(--text-primary); width: 100%; }
+    .records-search input::placeholder { color: var(--text-muted); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1200px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .charts-grid-3 { grid-template-columns: 1fr 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+      .menu-toggle { display: flex; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .rx-grid { grid-template-columns: 1fr; }
+      .charts-grid-3 { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .page-content { padding: 16px; }
+    }
+
+    /* ===== TOOLTIP ===== */
+    [data-tooltip] { position: relative; }
+    [data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%;
+      transform: translateX(-50%); background: var(--text-primary);
+      color: #fff; font-size: 11px; padding: 5px 10px; border-radius: 6px;
+      white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity .2s; z-index: 99;
+    }
+    [data-tooltip]:hover::after { opacity: 1; }
+
+    /* ===== PROFILE CARD ===== */
+    .profile-section {
+      display: flex; align-items: center; gap: 16px;
+      background: linear-gradient(135deg, #0d1b2a, #162032);
+      border-radius: var(--radius); padding: 24px;
+      margin-bottom: 24px; color: #fff;
+    }
+    .profile-avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; flex-shrink: 0; }
+    .profile-name { font-size: 18px; font-weight: 700; }
+    .profile-email { font-size: 12.5px; opacity: .7; margin-top: 2px; }
+    .profile-role { margin-top: 8px; }
+
+    /* ===== TOGGLE SWITCH ===== */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-label { font-size: 13.5px; font-weight: 500; }
+    .toggle-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .toggle {
+      position: relative; width: 44px; height: 24px;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0; background: var(--border);
+      border-radius: 24px; cursor: pointer; transition: background .3s;
+    }
+    .toggle-slider::after {
+      content: ''; position: absolute;
+      left: 3px; top: 3px; width: 18px; height: 18px;
+      background: #fff; border-radius: 50%; transition: transform .3s;
+    }
+    .toggle input:checked + .toggle-slider { background: var(--blue); }
+    .toggle input:checked + .toggle-slider::after { transform: translateX(20px); }
+
+    /* ===== VIEW TOGGLE ===== */
+    .view-toggle { display: flex; gap: 4px; background: var(--main-bg); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    .view-btn { padding: 7px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); background: none; transition: all .2s; }
+    .view-btn.active { background: var(--card-bg); color: var(--blue); box-shadow: var(--shadow-sm); }
+
+    /* ===== CALENDAR ===== */
+    .calendar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .calendar-nav { display: flex; gap: 4px; }
+    .cal-nav-btn { width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card-bg); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: all .2s; }
+    .cal-nav-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .calendar-month-label { font-size: 15px; font-weight: 700; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-day-header { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 6px; text-transform: uppercase; }
+    .cal-day { min-height: 80px; border-radius: var(--radius-sm); border: 1px solid var(--border); padding: 6px; background: var(--card-bg); }
+    .cal-day.other-month { background: var(--main-bg); }
+    .cal-day.today { border-color: var(--blue); background: var(--blue-light); }
+    .cal-day-num { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .cal-day.today .cal-day-num { color: var(--blue); }
+    .cal-event { font-size: 10px; background: var(--blue-light); color: var(--blue); padding: 2px 5px; border-radius: 4px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+
+    /* Dashboard Welcome Banner */
+    .welcome-banner {
+      background: linear-gradient(135deg, #0d1b2a 0%, #1a3a5c 50%, #1a73e8 100%);
+      border-radius: var(--radius); padding: 28px 32px;
+      margin-bottom: 24px; color: #fff; position: relative; overflow: hidden;
+    }
+    .welcome-banner::before {
+      content: ''; position: absolute; right: -30px; top: -30px;
+      width: 200px; height: 200px; background: rgba(255,255,255,.05);
+      border-radius: 50%;
+    }
+    .welcome-banner::after {
+      content: ''; position: absolute; right: 60px; bottom: -50px;
+      width: 140px; height: 140px; background: rgba(255,255,255,.04);
+      border-radius: 50%;
+    }
+    .welcome-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .welcome-sub { font-size: 13.5px; opacity: .75; }
+    .welcome-stats { display: flex; gap: 24px; margin-top: 20px; }
+    .welcome-stat { display: flex; flex-direction: column; }
+    .welcome-stat-val { font-size: 22px; font-weight: 800; }
+    .welcome-stat-label { font-size: 11.5px; opacity: .6; }
+
+    /* ===== DEPARTMENT DOTS ===== */
+    .dept-legend { display: flex; flex-direction: column; gap: 10px; }
+    .dept-item { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+    .dept-label { display: flex; align-items: center; gap: 8px; }
+    .dept-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .dept-pct { font-weight: 700; color: var(--text-primary); }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏥</div>
+      <div class="logo-text">
+        <span class="logo-name">MedCare HMS</span>
+        <span class="logo-sub">Hospital System</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <ul>
+        <li class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+          <span class="nav-icon">⊞</span> Dashboard
+        </li>
+        <li class="nav-item" onclick="navigate('appointments')" id="nav-appointments">
+          <span class="nav-icon">📅</span> Appointments
+          <span class="nav-badge">4</span>
+        </li>
+        <li class="nav-item" onclick="navigate('records')" id="nav-records">
+          <span class="nav-icon">📋</span> Medical Records
+        </li>
+        <li class="nav-item" onclick="navigate('prescriptions')" id="nav-prescriptions">
+          <span class="nav-icon">💊</span> Prescriptions
+        </li>
+        <li class="nav-item" onclick="navigate('billing')" id="nav-billing">
+          <span class="nav-icon">💳</span> Billing
+        </li>
+        <li class="nav-item" onclick="navigate('reports')" id="nav-reports">
+          <span class="nav-icon">📊</span> Reports
+        </li>
+        <li class="nav-item" onclick="navigate('settings')" id="nav-settings">
+          <span class="nav-icon">⚙️</span> Settings
+        </li>
+        <li class="nav-item" onclick="navigate('users')" id="nav-users">
+          <span class="nav-icon">👥</span> User Management
+        </li>
+      </ul>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="handleLogout()">
+        <span>↩</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <button class="menu-toggle" onclick="toggleSidebar()" id="menuToggle">☰</button>
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="globalSearch" placeholder="Search patients, records, appointments..." oninput="handleSearch(this.value)" />
+      </div>
+      <div class="navbar-right">
+        <div class="dropdown-container">
+          <button class="notif-btn" id="notifBtn" onclick="toggleNotif()" data-tooltip="Notifications">
+            🔔
+            <span class="notif-dot" id="notifDot"></span>
+          </button>
+          <div class="notif-dropdown" id="notifDropdown" style="display:none">
+            <div class="notif-dropdown-header">
+              <span class="notif-dropdown-title">Notifications</span>
+              <button style="font-size:11.5px;color:var(--blue);background:none;border:none;cursor:pointer" onclick="markAllRead()">Mark all read</button>
+            </div>
+            <div class="notif-item unread">
+              <div class="notif-item-icon" style="background:#dbeafe">📅</div>
+              <div class="notif-item-text">
+                <span class="notif-item-title">New appointment scheduled</span>
+                <span class="notif-item-time">Ali Hasan – 5 minutes ago</span>
+              </div>
+            </div>
+            <div class="notif-item unread">
+              <div class="notif-item-icon" style="background:#dcfce7">💊</div>
+              <div class="notif-item-text">
+                <span class="notif-item-title">Prescription refill requested</span>
+                <span class="notif-item-time">RX-2484 – Hani Hasan – 1 hour ago</span>
+              </div>
+            </div>
+            <div class="notif-item unread">
+              <div class="notif-item-icon" style="background:#fee2e2">⚠️</div>
+              <div class="notif-item-text">
+                <span class="notif-item-title">Overdue invoice alert</span>
+                <span class="notif-item-time">INV-006 – Ali Ahmed – 2 hours ago</span>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-item-icon" style="background:#f3f4f6">✅</div>
+              <div class="notif-item-text">
+                <span class="notif-item-title">Lab results available</span>
+                <span class="notif-item-time">Yusuf Ali – Yesterday</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="user-avatar-btn" onclick="navigate('settings')">
+          <div class="avatar-circle" style="background:#1a73e8">OA</div>
+          <div class="user-info">
+            <div class="user-name">Omar Abdi</div>
+            <div class="user-role">Administrator</div>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- PAGES -->
+    <main class="page-content">
+
+      <!-- ===== DASHBOARD PAGE ===== -->
+      <div class="page active" id="page-dashboard">
+        <div class="welcome-banner">
+          <div class="welcome-title">Good morning, Omar! 👋</div>
+          <div class="welcome-sub">Here's what's happening at MedCare HMS today.</div>
+          <div class="welcome-stats">
+            <div class="welcome-stat">
+              <span class="welcome-stat-val">127</span>
+              <span class="welcome-stat-label">Total Patients</span>
+            </div>
+            <div class="welcome-stat">
+              <span class="welcome-stat-val">12</span>
+              <span class="welcome-stat-label">Today's Appointments</span>
+            </div>
+            <div class="welcome-stat">
+              <span class="welcome-stat-val">$24,300</span>
+              <span class="welcome-stat-label">Monthly Revenue</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon-wrap" style="background:#dbeafe">👥</div>
+              <span class="stat-trend trend-up">▲ 12.5%</span>
+            </div>
+            <div class="stat-value">1,247</div>
+            <div class="stat-label">Total Patients</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon-wrap" style="background:#dcfce7">📅</div>
+              <span class="stat-trend trend-up">▲ 8.2%</span>
+            </div>
+            <div class="stat-value">342</div>
+            <div class="stat-label">Appointments This Month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon-wrap" style="background:#fef3c7">💰</div>
+              <span class="stat-trend trend-up">▲ 18.7%</span>
+            </div>
+            <div class="stat-value">$48,290</div>
+            <div class="stat-label">Monthly Revenue</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-icon-wrap" style="background:#ede9fe">🏥</div>
+              <span class="stat-trend trend-down">▼ 2.1%</span>
+            </div>
+            <div class="stat-value">23</div>
+            <div class="stat-label">Bed Occupancy</div>
+          </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Revenue Overview</div>
+            <div class="chart-subtitle">Monthly revenue for 2024</div>
+            <div class="chart-container"><canvas id="revenueChart" height="180"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Department Distribution</div>
+            <div class="chart-subtitle">Patients by department</div>
+            <div class="chart-container" style="display:flex;gap:20px;align-items:center">
+              <canvas id="deptChart" width="160" height="160" style="flex-shrink:0"></canvas>
+              <div class="dept-legend" style="flex:1">
+                <div class="dept-item"><span class="dept-label"><span class="dept-dot" style="background:#1a73e8"></span>Cardiology</span><span class="dept-pct">28%</span></div>
+                <div class="dept-item"><span class="dept-label"><span class="dept-dot" style="background:#7c3aed"></span>Endocrinology</span><span class="dept-pct">18%</span></div>
+                <div class="dept-item"><span class="dept-label"><span class="dept-dot" style="background:#22c55e"></span>Pulmonology</span><span class="dept-pct">15%</span></div>
+                <div class="dept-item"><span class="dept-label"><span class="dept-dot" style="background:#f59e0b"></span>Neurology</span><span class="dept-pct">12%</span></div>
+                <div class="dept-item"><span class="dept-label"><span class="dept-dot" style="background:#ef4444"></span>Orthopedics</span><span class="dept-pct">10%</span></div>
+                <div class="dept-item"><span class="dept-label"><span class="dept-dot" style="background:#0891b2"></span>Others</span><span class="dept-pct">17%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="charts-grid-3">
+          <div class="chart-card">
+            <div class="chart-title">Appointments Trend</div>
+            <div class="chart-subtitle">Daily appointments this week</div>
+            <canvas id="apptChart" height="140"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Patient Trend</div>
+            <div class="chart-subtitle">New vs returning patients</div>
+            <canvas id="patientTrendChart" height="140"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Quick Stats</div>
+            <div class="chart-subtitle">Today's overview</div>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:13px;color:var(--text-secondary)">Confirmed appointments</span>
+                <strong style="color:var(--green)">7</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:13px;color:var(--text-secondary)">Pending review</span>
+                <strong style="color:var(--amber)">4</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:13px;color:var(--text-secondary)">Cancelled</span>
+                <strong style="color:var(--red)">1</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:13px;color:var(--text-secondary)">Avg wait time</span>
+                <strong style="color:var(--blue)">18 min</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:13px;color:var(--text-secondary)">Active prescriptions</span>
+                <strong style="color:var(--purple)">5</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:13px;color:var(--text-secondary)">Overdue invoices</span>
+                <strong style="color:var(--red)">1</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Patient Table -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Patients</span>
+            <button class="btn-primary" onclick="navigate('records')" style="font-size:12px;padding:8px 14px">View All →</button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div class="table-wrapper">
+              <table id="dashboardPatientTable">
+                <thead>
+                  <tr>
+                    <th>Patient</th>
+                    <th>Department</th>
+                    <th>Doctor</th>
+                    <th>Last Visit</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardPatientBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== APPOINTMENTS PAGE ===== -->
+      <div class="page" id="page-appointments">
+        <div class="page-header-row">
+          <div class="page-header">
+            <h1 class="page-title">Appointments</h1>
+            <p class="page-subtitle">Manage and track patient appointments</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="view-toggle">
+              <button class="view-btn active" id="listViewBtn" onclick="setApptView('list')">List View</button>
+              <button class="view-btn" id="calViewBtn" onclick="setApptView('calendar')">Calendar</button>
+            </div>
+            <button class="btn-primary" onclick="openScheduleModal()">+ Schedule</button>
+          </div>
+        </div>
+        <div class="filter-tabs" style="margin-bottom:20px" id="apptFilters">
+          <button class="filter-tab active" onclick="filterAppt('all', this)">All <span class="filter-count">12</span></button>
+          <button class="filter-tab" onclick="filterAppt('Confirmed', this)">Confirmed <span class="filter-count">7</span></button>
+          <button class="filter-tab" onclick="filterAppt('Pending', this)">Pending <span class="filter-count">4</span></button>
+          <button class="filter-tab" onclick="filterAppt('Cancelled', this)">Cancelled <span class="filter-count">1</span></button>
+        </div>
+        <!-- List View -->
+        <div id="apptListView">
+          <div class="card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Department</th>
+                    <th>Date & Time</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="apptTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <!-- Calendar View -->
+        <div id="apptCalView" style="display:none">
+          <div class="card" style="padding:24px">
+            <div class="calendar-header">
+              <span class="calendar-month-label" id="calMonthLabel">February 2024</span>
+              <div class="calendar-nav">
+                <button class="cal-nav-btn" onclick="changeCalMonth(-1)">‹</button>
+                <button class="cal-nav-btn" onclick="changeCalMonth(1)">›</button>
+              </div>
+            </div>
+            <div class="calendar-grid" id="calGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== MEDICAL RECORDS PAGE ===== -->
+      <div class="page" id="page-records">
+        <div class="page-header-row">
+          <div class="page-header">
+            <h1 class="page-title">Medical Records</h1>
+            <p class="page-subtitle">Patient medical history and records</p>
+          </div>
+          <button class="btn-primary" onclick="openAddPatientModal()">+ Add Patient</button>
+        </div>
+        <div class="records-filters">
+          <div class="records-search">
+            <span style="color:var(--text-muted)">🔍</span>
+            <input type="text" id="recordSearch" placeholder="Search by name, ID, doctor..." oninput="filterRecords(this.value)" />
+          </div>
+          <select class="form-select" style="min-width:160px" onchange="filterRecordsDept(this.value)">
+            <option value="">All Departments</option>
+            <option>Cardiology</option>
+            <option>Endocrinology</option>
+            <option>Pulmonology</option>
+            <option>Hematology</option>
+            <option>Rheumatology</option>
+            <option>Neurology</option>
+            <option>Orthopedics</option>
+            <option>Gastroenterology</option>
+          </select>
+          <select class="form-select" style="min-width:130px" onchange="filterRecordsStatus(this.value)">
+            <option value="">All Status</option>
+            <option>Active</option>
+            <option>Inactive</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Patient ID</th>
+                  <th>Patient</th>
+                  <th>Age/Gender</th>
+                  <th>Department</th>
+                  <th>Doctor</th>
+                  <th>Last Visit</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PRESCRIPTIONS PAGE ===== -->
+      <div class="page" id="page-prescriptions">
+        <div class="page-header-row">
+          <div class="page-header">
+            <h1 class="page-title">Prescriptions</h1>
+            <p class="page-subtitle">Manage patient prescriptions and medications</p>
+          </div>
+          <div style="display:flex;gap:10px">
+            <div class="filter-tabs">
+              <button class="filter-tab active" onclick="filterRx('all', this)">All</button>
+              <button class="filter-tab" onclick="filterRx('Active', this)">Active</button>
+              <button class="filter-tab" onclick="filterRx('Expired', this)">Expired</button>
+            </div>
+            <button class="btn-primary" onclick="openAddRxModal()">+ New RX</button>
+          </div>
+        </div>
+        <div class="rx-grid" id="rxGrid"></div>
+      </div>
+
+      <!-- ===== BILLING PAGE ===== -->
+      <div class="page" id="page-billing">
+        <div class="page-header-row">
+          <div class="page-header">
+            <h1 class="page-title">Billing</h1>
+            <p class="page-subtitle">Manage invoices and payment records</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="filter-tabs">
+              <button class="filter-tab active" onclick="filterBilling('all', this)">All</button>
+              <button class="filter-tab" onclick="filterBilling('Paid', this)">Paid</button>
+              <button class="filter-tab" onclick="filterBilling('Partial', this)">Partial</button>
+              <button class="filter-tab" onclick="filterBilling('Overdue', this)">Overdue</button>
+            </div>
+            <button class="btn-primary" onclick="openAddInvoiceModal()">+ New Invoice</button>
+          </div>
+        </div>
+        <!-- Billing Summary -->
+        <div class="stats-grid" style="margin-bottom:20px">
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon-wrap" style="background:#dcfce7">✅</div></div>
+            <div class="stat-value">$13,070</div>
+            <div class="stat-label">Total Collected</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon-wrap" style="background:#fef3c7">⏳</div></div>
+            <div class="stat-value">$1,150</div>
+            <div class="stat-label">Pending Payments</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon-wrap" style="background:#fee2e2">⚠️</div></div>
+            <div class="stat-value">$920</div>
+            <div class="stat-label">Overdue Amount</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon-wrap" style="background:#dbeafe">📄</div></div>
+            <div class="stat-value">10</div>
+            <div class="stat-label">Total Invoices</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice ID</th>
+                  <th>Patient</th>
+                  <th>Services</th>
+                  <th>Date</th>
+                  <th>Total</th>
+                  <th>Paid</th>
+                  <th>Status</th>
+                  <th>Method</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="billingBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== REPORTS PAGE ===== -->
+      <div class="page" id="page-reports">
+        <div class="page-header-row">
+          <div class="page-header">
+            <h1 class="page-title">Reports & Analytics</h1>
+            <p class="page-subtitle">Comprehensive hospital performance insights</p>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn-outline" onclick="alert('Exporting PDF report...')">📄 Export PDF</button>
+            <button class="btn-primary" onclick="alert('Exporting Excel report...')">📊 Export Excel</button>
+          </div>
+        </div>
+        <!-- KPI Summary -->
+        <div class="stats-grid" style="margin-bottom:24px">
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon-wrap" style="background:#dbeafe">📈</div><span class="stat-trend trend-up">▲ 14.2%</span></div>
+            <div class="stat-value">$48,290</div>
+            <div class="stat-label">Total Revenue (Feb)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon-wrap" style="background:#dcfce7">🩺</div><span class="stat-trend trend-up">▲ 9.6%</span></div>
+            <div class="stat-value">342</div>
+            <div class="stat-label">Total Appointments</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon-wrap" style="background:#fef3c7">⭐</div><span class="stat-trend trend-up">▲ 3.1%</span></div>
+            <div class="stat-value">4.8/5</div>
+            <div class="stat-label">Patient Satisfaction</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><div class="stat-icon-wrap" style="background:#ede9fe">⏱️</div><span class="stat-trend trend-down">▼ 8.3%</span></div>
+            <div class="stat-value">18 min</div>
+            <div class="stat-label">Avg Wait Time</div>
+          </div>
+        </div>
+        <div class="reports-grid">
+          <div class="chart-card">
+            <div class="chart-title">Revenue by Month</div>
+            <div class="chart-subtitle">6-month revenue trend</div>
+            <canvas id="reportRevenueChart" height="200"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Appointments by Department</div>
+            <div class="chart-subtitle">February 2024</div>
+            <canvas id="reportDeptChart" height="200"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Payment Methods</div>
+            <div class="chart-subtitle">Distribution of payments</div>
+            <canvas id="reportPayChart" height="200"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Patient Growth</div>
+            <div class="chart-subtitle">New patients over 6 months</div>
+            <canvas id="reportGrowthChart" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SETTINGS PAGE ===== */-->
+      <div class="page" id="page-settings">
+        <div class="page-header">
+          <h1 class="page-title">Settings</h1>
+          <p class="page-subtitle">Manage your account and system preferences</p>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="profile-section">
+          <div class="profile-avatar">OA</div>
+          <div>
+            <div class="profile-name">Omar Abdi</div>
+            <div class="profile-email">o.salah@hospital.so</div>
+            <div class="profile-role"><span class="badge badge-blue" style="margin-top:8px">Admin</span></div>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Password Section -->
+          <div class="settings-section">
+            <div class="settings-section-title">🔒 Security Settings</div>
+            <div class="settings-section-sub">Update your password and session preferences</div>
+            <div class="form-group">
+              <label class="form-label">Current Password</label>
+              <input type="password" class="form-input" placeholder="••••••••" id="currentPass" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input type="password" class="form-input" placeholder="••••••••" id="newPass" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" class="form-input" placeholder="••••••••" id="confirmPass" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Session Timeout</label>
+              <select class="form-select" id="sessionTimeout">
+                <option value="">Select...</option>
+                <option>15 minutes</option>
+                <option>30 minutes</option>
+                <option>1 hour</option>
+                <option>4 hours</option>
+                <option>Never</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="updatePassword()" style="margin-top:8px">Update Password</button>
+          </div>
+
+          <!-- Data Management Section -->
+          <div class="settings-section">
+            <div class="settings-section-title">🗄️ Data Management</div>
+            <div class="settings-section-sub">Export, import and manage system data</div>
+            <div class="data-actions">
+              <button class="data-action-btn" onclick="alert('Downloading all records...')">
+                <span class="data-action-icon">📥</span>
+                <div class="data-action-text">
+                  <span class="data-action-label">Export Data</span>
+                  <span class="data-action-sub">Download all records</span>
+                </div>
+              </button>
+              <button class="data-action-btn" onclick="alert('Opening import dialog...')">
+                <span class="data-action-icon">📤</span>
+                <div class="data-action-text">
+                  <span class="data-action-label">Import Data</span>
+                  <span class="data-action-sub">Upload patient records</span>
+                </div>
+              </button>
+              <button class="data-action-btn" onclick="alert('Backup started!')">
+                <span class="data-action-icon">🔄</span>
+                <div class="data-action-text">
+                  <span class="data-action-label">Backup Now</span>
+                  <span class="data-action-sub">Last: Feb 19, 2024</span>
+                </div>
+              </button>
+              <button class="data-action-btn danger" onclick="if(confirm('Clear cache?')) alert('Cache cleared!')">
+                <span class="data-action-icon">🗑️</span>
+                <div class="data-action-text">
+                  <span class="data-action-label">Clear Cache</span>
+                  <span class="data-action-sub">Remove temporary files</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Notifications Section -->
+          <div class="settings-section">
+            <div class="settings-section-title">🔔 Notification Preferences</div>
+            <div class="settings-section-sub">Control what notifications you receive</div>
+            <div class="toggle-row">
+              <div><div class="toggle-label">Email Notifications</div><div class="toggle-sub">Receive alerts via email</div></div>
+              <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-label">Appointment Reminders</div><div class="toggle-sub">24 hours before appointments</div></div>
+              <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-label">Billing Alerts</div><div class="toggle-sub">Overdue invoice notifications</div></div>
+              <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-label">System Updates</div><div class="toggle-sub">Software update notifications</div></div>
+              <label class="toggle"><input type="checkbox" /></label>
+            </div>
+          </div>
+
+          <!-- Profile Settings -->
+          <div class="settings-section">
+            <div class="settings-section-title">👤 Profile Settings</div>
+            <div class="settings-section-sub">Update your personal information</div>
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-input" value="Omar Abdi" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-input" value="o.salah@hospital.so" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input type="tel" class="form-input" value="+252-61-9876543" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Language</label>
+              <select class="form-select">
+                <option>English</option>
+                <option>Somali</option>
+                <option>Arabic</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="alert('Profile updated successfully!')">Save Changes</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== USER MANAGEMENT PAGE ===== -->
+      <div class="page" id="page-users">
+        <div class="page-header-row">
+          <div class="page-header">
+            <h1 class="page-title">User Management</h1>
+            <p class="page-subtitle">Manage system users and access roles</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="filter-tabs">
+              <button class="filter-tab active" onclick="filterUsers('all', this)">All</button>
+              <button class="filter-tab" onclick="filterUsers('Doctor', this)">Doctors</button>
+              <button class="filter-tab" onclick="filterUsers('Nurse', this)">Nurses</button>
+              <button class="filter-tab" onclick="filterUsers('Admin', this)">Admins</button>
+              <button class="filter-tab" onclick="filterUsers('Receptionist', this)">Receptionists</button>
+            </div>
+            <button class="btn-primary" onclick="openAddUserModal()">+ Add User</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>Status</th>
+                  <th>Created At</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Schedule Appointment Modal -->
+<div class="modal-overlay" id="scheduleModal" style="display:none" onclick="closeModalOnOverlay(event,'scheduleModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📅 Schedule Appointment</span>
+      <button class="modal-close" onclick="closeModal('scheduleModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Patient</label>
+        <select class="form-select" style="width:100%">
+          <option>Select patient...</option>
+          <option>Ali Hasan</option><option>Farah Mohamed</option><option>Yusuf Ali</option>
+          <option>Hani Hasan</option><option>Mahmoud Ali</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Doctor</label>
+          <select class="form-select" style="width:100%">
+            <option>Dr. Yusuf Farah</option><option>Dr. Hodan Yusuf</option><option>Dr. Ibrahim Abdi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <select class="form-select" style="width:100%">
+            <option>Cardiology</option><option>Endocrinology</option><option>Pulmonology</option>
+            <option>Hematology</option><option>Neurology</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-input" style="width:100%" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time</label>
+          <input type="time" class="form-input" style="width:100%" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Appointment Type</label>
+        <select class="form-select" style="width:100%">
+          <option>Consultation</option><option>Follow-up</option><option>Check-up</option><option>Emergency</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes (Optional)</label>
+        <textarea class="form-input" rows="3" style="width:100%;resize:vertical" placeholder="Additional notes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('scheduleModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveAppointment()">Schedule Appointment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Patient Modal -->
+<div class="modal-overlay" id="addPatientModal" style="display:none" onclick="closeModalOnOverlay(event,'addPatientModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">👤 Add New Patient</span>
+      <button class="modal-close" onclick="closeModal('addPatientModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" style="width:100%" placeholder="Patient full name" id="newPatientName" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age</label>
+          <input type="number" class="form-input" style="width:100%" placeholder="Age" min="0" max="120" id="newPatientAge" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select class="form-select" style="width:100%" id="newPatientGender">
+            <option>Male</option><option>Female</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input type="tel" class="form-input" style="width:100%" placeholder="+252-61-..." id="newPatientPhone" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" style="width:100%" placeholder="patient@email.com" id="newPatientEmail" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <select class="form-select" style="width:100%" id="newPatientDept">
+            <option>Cardiology</option><option>Endocrinology</option><option>Pulmonology</option>
+            <option>Hematology</option><option>Rheumatology</option><option>Neurology</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Assigned Doctor</label>
+          <select class="form-select" style="width:100%" id="newPatientDoctor">
+            <option>Dr. Yusuf Farah</option><option>Dr. Hodan Yusuf</option><option>Dr. Ibrahim Abdi</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('addPatientModal')">Cancel</button>
+      <button class="btn-primary" onclick="savePatient()">Add Patient</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal-overlay" id="addUserModal" style="display:none" onclick="closeModalOnOverlay(event,'addUserModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">👥 Add New User</span>
+      <button class="modal-close" onclick="closeModal('addUserModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" style="width:100%" placeholder="Full name" id="newUserName" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" style="width:100%" placeholder="@hospital.so" id="newUserEmail" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select class="form-select" style="width:100%" id="newUserRole">
+            <option>Doctor</option><option>Nurse</option><option>Admin</option><option>Receptionist</option><option>Patient</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <select class="form-select" style="width:100%" id="newUserDept">
+            <option>Cardiology</option><option>Endocrinology</option><option>Pulmonology</option>
+            <option>Administration</option><option>Front Desk</option><option>General Ward</option><option>N/A</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" style="width:100%" placeholder="••••••••" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" class="form-input" style="width:100%" placeholder="••••••••" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('addUserModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveUser()">Add User</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Invoice Modal -->
+<div class="modal-overlay" id="addInvoiceModal" style="display:none" onclick="closeModalOnOverlay(event,'addInvoiceModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">💳 New Invoice</span>
+      <button class="modal-close" onclick="closeModal('addInvoiceModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Patient</label>
+          <select class="form-select" style="width:100%">
+            <option>Ali Hasan</option><option>Farah Mohamed</option><option>Yusuf Ali</option><option>Hani Hasan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-input" style="width:100%" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Services</label>
+        <input type="text" class="form-input" style="width:100%" placeholder="e.g. Cardiology Consultation + ECG" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Total Amount ($)</label>
+          <input type="number" class="form-input" style="width:100%" placeholder="0.00" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Payment Method</label>
+          <select class="form-select" style="width:100%">
+            <option>Cash</option><option>Card</option><option>Insurance</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('addInvoiceModal')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('addInvoiceModal');alert('Invoice created!')">Create Invoice</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Prescription Modal -->
+<div class="modal-overlay" id="addRxModal" style="display:none" onclick="closeModalOnOverlay(event,'addRxModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">💊 New Prescription</span>
+      <button class="modal-close" onclick="closeModal('addRxModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Patient</label>
+          <select class="form-select" style="width:100%">
+            <option>Ali Hasan</option><option>Farah Mohamed</option><option>Yusuf Ali</option><option>Hani Hasan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Doctor</label>
+          <select class="form-select" style="width:100%">
+            <option>Dr. Yusuf Farah</option><option>Dr. Hodan Yusuf</option><option>Dr. Ibrahim Abdi</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Diagnosis</label>
+        <input type="text" class="form-input" style="width:100%" placeholder="Diagnosis / condition" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Medications (comma separated)</label>
+        <input type="text" class="form-input" style="width:100%" placeholder="e.g. Amoxicillin 500mg, Paracetamol 1g" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Duration</label>
+          <input type="text" class="form-input" style="width:100%" placeholder="e.g. 30 days" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Refills</label>
+          <input type="number" class="form-input" style="width:100%" placeholder="0" min="0" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-input" rows="2" style="width:100%;resize:vertical" placeholder="Instructions for patient..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('addRxModal')">Cancel</button>
+      <button class="btn-primary" onclick="closeModal('addRxModal');alert('Prescription saved!')">Save Prescription</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Patient Modal -->
+<div class="modal-overlay" id="viewPatientModal" style="display:none" onclick="closeModalOnOverlay(event,'viewPatientModal')">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <span class="modal-title" id="viewPatientTitle">Patient Details</span>
+      <button class="modal-close" onclick="closeModal('viewPatientModal')">✕</button>
+    </div>
+    <div class="modal-body" id="viewPatientBody"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('viewPatientModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+// ===== DATA =====
+const patients = [
+  { id:'P-001', name:'Ali Hasan', age:34, gender:'Male', department:'Cardiology', doctor:'Dr. Yusuf Farah', phone:'+252-61-1234567', email:'ali.hasan@email.com', status:'Active', lastVisit:'2024-02-20', avatar:'AH', color:'#1a73e8' },
+  { id:'P-002', name:'Farah Mohamed', age:28, gender:'Female', department:'Endocrinology', doctor:'Dr. Hodan Yusuf', phone:'+252-61-2345678', email:'farah.m@email.com', status:'Active', lastVisit:'2024-02-20', avatar:'FM', color:'#7c3aed' },
+  { id:'P-003', name:'Yusuf Ali', age:45, gender:'Male', department:'Pulmonology', doctor:'Dr. Ibrahim Abdi', phone:'+252-61-3456789', email:'yusuf.ali@email.com', status:'Active', lastVisit:'2024-02-21', avatar:'YA', color:'#059669' },
+  { id:'P-004', name:'Hani Hasan', age:31, gender:'Female', department:'Hematology', doctor:'Dr. Yusuf Farah', phone:'+252-61-4567890', email:'hani.h@email.com', status:'Active', lastVisit:'2024-02-21', avatar:'HH', color:'#d97706' },
+  { id:'P-005', name:'Mahmoud Ali', age:52, gender:'Male', department:'Rheumatology', doctor:'Dr. Hodan Yusuf', phone:'+252-61-5678901', email:'mahmoud.a@email.com', status:'Active', lastVisit:'2024-02-22', avatar:'MA', color:'#dc2626' },
+  { id:'P-006', name:'Surnayo Mohamed', age:39, gender:'Female', department:'Neurology', doctor:'Dr. Ibrahim Abdi', phone:'+252-61-6789012', email:'surnayo.m@email.com', status:'Active', lastVisit:'2024-02-23', avatar:'SM', color:'#0891b2' },
+  { id:'P-007', name:'Ahmed Abdi', age:63, gender:'Male', department:'Orthopedics', doctor:'Dr. Yusuf Farah', phone:'+252-61-7890123', email:'ahmed.a@email.com', status:'Inactive', lastVisit:'2024-02-18', avatar:'AA', color:'#65a30d' },
+  { id:'P-008', name:'Khadra Hassan', age:26, gender:'Female', department:'Gastroenterology', doctor:'Dr. Hodan Yusuf', phone:'+252-61-8901234', email:'khadra.h@email.com', status:'Active', lastVisit:'2024-02-19', avatar:'KH', color:'#9333ea' },
+  { id:'P-009', name:'Mohamed Nur', age:47, gender:'Male', department:'Cardiology', doctor:'Dr. Ibrahim Abdi', phone:'+252-61-9012345', email:'mohamed.n@email.com', status:'Active', lastVisit:'2024-02-19', avatar:'MN', color:'#1a73e8' },
+  { id:'P-010', name:'Faadumo Warsame', age:35, gender:'Female', department:'General Ward', doctor:'Dr. Yusuf Farah', phone:'+252-61-0123456', email:'faadumo.w@email.com', status:'Active', lastVisit:'2024-02-28', avatar:'FW', color:'#f59e0b' },
+];
+
+const appointments = [
+  { id:'APT-001', patient:'Ali Hasan', avatar:'AH', color:'#1a73e8', doctor:'Dr. Yusuf Farah', department:'Cardiology', date:'2024-02-20', time:'09:00 AM', type:'Follow-up', status:'Confirmed' },
+  { id:'APT-002', patient:'Farah Mohamed', avatar:'FM', color:'#7c3aed', doctor:'Dr. Hodan Yusuf', department:'Endocrinology', date:'2024-02-20', time:'10:30 AM', type:'Consultation', status:'Pending' },
+  { id:'APT-003', patient:'Yusuf Ali', avatar:'YA', color:'#059669', doctor:'Dr. Ibrahim Abdi', department:'Pulmonology', date:'2024-02-21', time:'11:00 AM', type:'Check-up', status:'Confirmed' },
+  { id:'APT-004', patient:'Hani Hasan', avatar:'HH', color:'#d97706', doctor:'Dr. Yusuf Farah', department:'Hematology', date:'2024-02-21', time:'02:00 PM', type:'Follow-up', status:'Cancelled' },
+  { id:'APT-005', patient:'Mahmoud Ali', avatar:'MA', color:'#dc2626', doctor:'Dr. Hodan Yusuf', department:'Rheumatology', date:'2024-02-22', time:'09:30 AM', type:'Consultation', status:'Confirmed' },
+  { id:'APT-006', patient:'Surnayo Mohamed', avatar:'SM', color:'#0891b2', doctor:'Dr. Ibrahim Abdi', department:'Neurology', date:'2024-02-22', time:'11:00 AM', type:'Check-up', status:'Confirmed' },
+  { id:'APT-007', patient:'Ahmed Abdi', avatar:'AA', color:'#65a30d', doctor:'Dr. Yusuf Farah', department:'Orthopedics', date:'2024-02-23', time:'10:00 AM', type:'Consultation', status:'Pending' },
+  { id:'APT-008', patient:'Khadra Hassan', avatar:'KH', color:'#9333ea', doctor:'Dr. Hodan Yusuf', department:'Gastroenterology', date:'2024-02-23', time:'02:30 PM', type:'Follow-up', status:'Confirmed' },
+  { id:'APT-009', patient:'Mohamed Nur', avatar:'MN', color:'#1a73e8', doctor:'Dr. Ibrahim Abdi', department:'Cardiology', date:'2024-02-24', time:'09:00 AM', type:'Emergency', status:'Confirmed' },
+  { id:'APT-010', patient:'Faadumo Warsame', avatar:'FW', color:'#f59e0b', doctor:'Dr. Yusuf Farah', department:'General Ward', date:'2024-02-24', time:'11:30 AM', type:'Check-up', status:'Pending' },
+  { id:'APT-011', patient:'Ali Hasan', avatar:'AH', color:'#1a73e8', doctor:'Dr. Hodan Yusuf', department:'Cardiology', date:'2024-02-25', time:'01:00 PM', type:'Follow-up', status:'Confirmed' },
+  { id:'APT-012', patient:'Yusuf Ali', avatar:'YA', color:'#059669', doctor:'Dr. Ibrahim Abdi', department:'Pulmonology', date:'2024-02-25', time:'03:00 PM', type:'Consultation', status:'Pending' },
+];
+
+const prescriptions = [
+  { id:'RX-2484', patient:'Hani Hasan', avatar:'HH', color:'#d97706', doctor:'Dr. Yusuf Farah', dateIssued:'2024-02-16', duration:'60 days', refills:'1 remaining', status:'Active', medications:['Ferrous Sulfate 325mg','Folic Acid 5mg'], diagnosis:'Iron Deficiency Anemia' },
+  { id:'RX-2485', patient:'Mahmoud Ali', avatar:'MA', color:'#dc2626', doctor:'Dr. Hodan Yusuf', dateIssued:'2024-02-17', duration:'30 days', refills:'2 remaining', status:'Active', medications:['Ibuprofen 400mg','Hydroxychloroquine 200mg'], diagnosis:'Rheumatoid Arthritis' },
+  { id:'RX-2486', patient:'Ali Hasan', avatar:'AH', color:'#1a73e8', doctor:'Dr. Yusuf Farah', dateIssued:'2024-02-18', duration:'90 days', refills:'3 remaining', status:'Active', medications:['Lisinopril 10mg','Amlodipine 5mg','Aspirin 81mg'], diagnosis:'Hypertension' },
+  { id:'RX-2487', patient:'Farah Mohamed', avatar:'FM', color:'#7c3aed', doctor:'Dr. Hodan Yusuf', dateIssued:'2024-02-18', duration:'60 days', refills:'0 remaining', status:'Active', medications:['Metformin 500mg','Glipizide 5mg'], diagnosis:'Type 2 Diabetes' },
+  { id:'RX-2488', patient:'Surnayo Mohamed', avatar:'SM', color:'#0891b2', doctor:'Dr. Ibrahim Abdi', dateIssued:'2024-02-19', duration:'30 days', refills:'1 remaining', status:'Expired', medications:['Sumatriptan 50mg','Propranolol 40mg'], diagnosis:'Migraine' },
+  { id:'RX-2489', patient:'Yusuf Ali', avatar:'YA', color:'#059669', doctor:'Dr. Ibrahim Abdi', dateIssued:'2024-02-20', duration:'60 days', refills:'2 remaining', status:'Active', medications:['Salbutamol Inhaler','Fluticasone 250mcg'], diagnosis:'Asthma' },
+];
+
+const billing = [
+  { id:'INV-001', patient:'Ali Hasan', avatar:'AH', color:'#1a73e8', services:'Cardiology Consultation + ECG', date:'2024-02-15', total:850, paid:850, status:'Paid', method:'Insurance' },
+  { id:'INV-002', patient:'Farah Mohamed', avatar:'FM', color:'#7c3aed', services:'Endocrinology + Lab Tests', date:'2024-02-15', total:620, paid:620, status:'Paid', method:'Cash' },
+  { id:'INV-003', patient:'Yusuf Ali', avatar:'YA', color:'#059669', services:'Pulmonology + Spirometry', date:'2024-02-16', total:730, paid:730, status:'Paid', method:'Card' },
+  { id:'INV-004', patient:'Hani Hasan', avatar:'HH', color:'#d97706', services:'Hematology Panel', date:'2024-02-16', total:450, paid:225, status:'Partial', method:'Card' },
+  { id:'INV-005', patient:'Mahmoud Ali', avatar:'MA', color:'#dc2626', services:'Joint Imaging + Consultation', date:'2024-02-17', total:1500, paid:1500, status:'Paid', method:'Insurance' },
+  { id:'INV-006', patient:'Ali Ahmed', avatar:'AA', color:'#65a30d', services:'Pulmonology + Spirometry', date:'2024-02-17', total:920, paid:0, status:'Overdue', method:'-' },
+  { id:'INV-007', patient:'Surnayo Mohamed', avatar:'SM', color:'#0891b2', services:'Neurology Assessment', date:'2024-02-18', total:750, paid:750, status:'Paid', method:'Cash' },
+  { id:'INV-008', patient:'Ahmed Abdi', avatar:'AA2', color:'#9333ea', services:'Orthopedic + Casting', date:'2024-02-18', total:2200, paid:2200, status:'Paid', method:'Insurance' },
+  { id:'INV-009', patient:'Khadra Hassan', avatar:'KH', color:'#f59e0b', services:'Endoscopy + Lab Tests', date:'2024-02-19', total:1850, paid:925, status:'Partial', method:'Card' },
+  { id:'INV-010', patient:'Mohamed Nur', avatar:'MN', color:'#1a73e8', services:'Emergency Cardiology', date:'2024-02-19', total:4500, paid:4500, status:'Paid', method:'Insurance' },
+];
+
+const users = [
+  { id:'USR-001', name:'Dr. Yusuf Farah', initials:'YF', color:'#1a73e8', email:'y.farah@hospital.so', role:'Doctor', department:'Cardiology', status:'Active', createdAt:'2024-02-28 09:15' },
+  { id:'USR-002', name:'Dr. Hodan Yusuf', initials:'DH', color:'#7c3aed', email:'h.yusuf@hospital.so', role:'Doctor', department:'Endocrinology', status:'Active', createdAt:'2024-02-28 09:18' },
+  { id:'USR-003', name:'Dr. Ibrahim Abdi', initials:'DI', color:'#059669', email:'i.abdi@hospital.so', role:'Doctor', department:'Pulmonology', status:'Active', createdAt:'2024-02-28 09:55' },
+  { id:'USR-004', name:'Amina Hassan', initials:'AH', color:'#f59e0b', email:'a.hassan@hospital.so', role:'Receptionist', department:'Front Desk', status:'Active', createdAt:'2024-02-28 08:00' },
+  { id:'USR-005', name:'Omar Salah', initials:'OS', color:'#dc2626', email:'o.salah@hospital.so', role:'Admin', department:'Administration', status:'Active', createdAt:'2024-02-19 17:30' },
+  { id:'USR-006', name:'Faadumo Warsame', initials:'FW', color:'#0891b2', email:'f.warsame@hospital.so', role:'Nurse', department:'General Ward', status:'Active', createdAt:'2024-02-28 06:38' },
+  { id:'USR-007', name:'Hassan Jimale', initials:'HJ', color:'#65a30d', email:'h.jimale@hospital.so', role:'Patient', department:'N/A', status:'Active', createdAt:'2024-02-18 11:00' },
+  { id:'USR-008', name:'Nimo Osman', initials:'NO', color:'#9333ea', email:'n.osman@hospital.so', role:'Receptionist', department:'Front Desk', status:'Inactive', createdAt:'2024-02-18 09:06' },
+  { id:'USR-009', name:'Khadra Hassan', initials:'KH', color:'#d97706', email:'k.hassan@hospital.so', role:'Nurse', department:'Pediatrics', status:'Active', createdAt:'2024-02-17 08:45' },
+  { id:'USR-010', name:'Mohamed Nur', initials:'MN', color:'#1a73e8', email:'m.nur@hospital.so', role:'Doctor', department:'Cardiology', status:'Active', createdAt:'2024-02-15 10:00' },
+];
+
+// ===== STATE =====
+let currentPage = 'dashboard';
+let apptFilter = 'all';
+let rxFilter = 'all';
+let billingFilter = 'all';
+let userFilter = 'all';
+let recordsSearch = '';
+let calDate = new Date(2024, 1, 1);
+let charts = {};
+
+// ===== NAVIGATION =====
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const navEl = document.getElementById('nav-' + page);
+  if (navEl) navEl.classList.add('active');
+  currentPage = page;
+  // Close sidebar on mobile
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+  // Init page
+  setTimeout(() => initPage(page), 50);
+  window.scrollTo(0, 0);
+}
+
+function initPage(page) {
+  if (page === 'dashboard') initDashboard();
+  if (page === 'appointments') { renderApptTable(); if (document.getElementById('apptCalView').style.display !== 'none') renderCalendar(); }
+  if (page === 'records') renderRecords();
+  if (page === 'prescriptions') renderRx();
+  if (page === 'billing') renderBilling();
+  if (page === 'reports') initReports();
+  if (page === 'users') renderUsers();
+}
+
+// ===== SIDEBAR TOGGLE =====
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ===== NOTIFICATION =====
+function toggleNotif() {
+  const dd = document.getElementById('notifDropdown');
+  dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+}
+function markAllRead() {
+  document.querySelectorAll('.notif-item.unread').forEach(i => i.classList.remove('unread'));
+  document.getElementById('notifDot').style.display = 'none';
+  document.getElementById('notifDropdown').style.display = 'none';
+}
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.dropdown-container')) {
+    document.getElementById('notifDropdown').style.display = 'none';
+  }
+});
+
+// ===== GLOBAL SEARCH =====
+function handleSearch(val) {
+  if (!val.trim()) return;
+  if (currentPage === 'records') {
+    document.getElementById('recordSearch').value = val;
+    filterRecords(val);
+  }
+}
+
+// ===== HELPERS =====
+function statusBadge(status) {
+  const map = {
+    'Active':'badge-green', 'Inactive':'badge-red',
+    'Confirmed':'badge-green', 'Pending':'badge-amber', 'Cancelled':'badge-red',
+    'Paid':'badge-green', 'Partial':'badge-amber', 'Overdue':'badge-red', 'Expired':'badge-red',
+    'Doctor':'badge-blue', 'Nurse':'badge-teal', 'Admin':'badge-purple',
+    'Receptionist':'badge-amber', 'Patient':'badge-gray'
+  };
+  const cls = map[status] || 'badge-gray';
+  const dot = ['Active','Confirmed','Paid','Inactive','Cancelled','Overdue','Pending','Expired'].includes(status);
+  return `<span class="badge ${cls}">${dot ? '<span class="badge-dot"></span>' : ''}${status}</span>`;
+}
+function avatarEl(initials, color, size=32) {
+  return `<div class="avatar-circle" style="background:${color};width:${size}px;height:${size}px;font-size:${size*0.38}px">${initials}</div>`;
+}
+function actionBtns(onView, onEdit, onDelete) {
+  return `<div class="action-btns">
+    <button class="action-btn" onclick="${onView}" data-tooltip="View">👁</button>
+    <button class="action-btn" onclick="${onEdit}" data-tooltip="Edit">✏️</button>
+    <button class="action-btn delete" onclick="${onDelete}" data-tooltip="Delete">🗑</button>
+  </div>`;
+}
+
+// ===== DASHBOARD =====
+function initDashboard() {
+  renderDashboardPatients();
+  initCharts();
+}
+function renderDashboardPatients() {
+  const tbody = document.getElementById('dashboardPatientBody');
+  if (!tbody) return;
+  tbody.innerHTML = patients.slice(0,6).map(p => `
+    <tr>
+      <td><div class="patient-cell">${avatarEl(p.avatar,p.color)}<div><div class="patient-name">${p.name}</div><div class="patient-id">${p.id}</div></div></div></td>
+      <td>${p.department}</td>
+      <td style="color:var(--text-secondary)">${p.doctor}</td>
+      <td style="color:var(--text-secondary)">${p.lastVisit}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td>${actionBtns(`viewPatient('${p.id}')`,`editPatient('${p.id}')`,`deletePatient('${p.id}')`)}</td>
+    </tr>`).join('');
+}
+
+// ===== CHARTS =====
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function initCharts() {
+  // Revenue Chart
+  destroyChart('revenue');
+  const rc = document.getElementById('revenueChart');
+  if (rc) {
+    charts['revenue'] = new Chart(rc, {
+      type: 'bar',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets: [{
+          label: 'Revenue ($)',
+          data: [32000,48290,41000,55000,38000,62000,49000,58000,44000,67000,52000,71000],
+          backgroundColor: 'rgba(26,115,232,0.15)',
+          borderColor: '#1a73e8',
+          borderWidth: 2, borderRadius: 6, borderSkipped: false,
+        }]
+      },
+      options: { responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}}, scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{callback:v=>'$'+v.toLocaleString(),font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}} }
+    });
+  }
+
+  // Department Pie Chart
+  destroyChart('dept');
+  const dc = document.getElementById('deptChart');
+  if (dc) {
+    charts['dept'] = new Chart(dc, {
+      type: 'doughnut',
+      data: {
+        labels: ['Cardiology','Endocrinology','Pulmonology','Neurology','Orthopedics','Others'],
+        datasets: [{ data:[28,18,15,12,10,17], backgroundColor:['#1a73e8','#7c3aed','#22c55e','#f59e0b','#ef4444','#0891b2'], borderWidth:0, hoverOffset:6 }]
+      },
+      options: { responsive:false, plugins:{legend:{display:false}}, cutout:'68%' }
+    });
+  }
+
+  // Appointment Chart
+  destroyChart('appt');
+  const ac = document.getElementById('apptChart');
+  if (ac) {
+    charts['appt'] = new Chart(ac, {
+      type: 'line',
+      data: {
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets: [{
+          label: 'Appointments',
+          data: [8,12,7,15,11,4,6],
+          borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.1)',
+          tension: 0.4, fill: true, pointBackgroundColor:'#22c55e', pointRadius:4
+        }]
+      },
+      options: { responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}}, scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}} }
+    });
+  }
+
+  // Patient Trend Chart
+  destroyChart('patientTrend');
+  const pt = document.getElementById('patientTrendChart');
+  if (pt) {
+    charts['patientTrend'] = new Chart(pt, {
+      type: 'line',
+      data: {
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets: [
+          { label:'New', data:[5,8,3,10,7,2,4], borderColor:'#1a73e8', backgroundColor:'rgba(26,115,232,0.08)', tension:0.4, fill:true, pointRadius:3 },
+          { label:'Returning', data:[12,15,9,18,14,6,10], borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.06)', tension:0.4, fill:true, pointRadius:3 }
+        ]
+      },
+      options: { responsive:true, maintainAspectRatio:true, plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}}, scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}} }
+    });
+  }
+}
+
+// ===== APPOINTMENTS =====
+function renderApptTable(filter) {
+  filter = filter || apptFilter;
+  const tbody = document.getElementById('apptTableBody');
+  if (!tbody) return;
+  const data = filter === 'all' ? appointments : appointments.filter(a => a.status === filter);
+  tbody.innerHTML = data.map(a => `
+    <tr>
+      <td><div class="patient-cell">${avatarEl(a.avatar,a.color)}<span class="patient-name">${a.patient}</span></div></td>
+      <td style="color:var(--text-secondary)">${a.doctor}</td>
+      <td>${a.department}</td>
+      <td><span style="font-weight:600">${a.date}</span><br><span style="font-size:12px;color:var(--text-muted)">${a.time}</span></td>
+      <td><span class="badge badge-gray">${a.type}</span></td>
+      <td>${statusBadge(a.status)}</td>
+      <td>${actionBtns(`alert('Viewing ${a.patient}')`,`alert('Editing ${a.id}')`,`if(confirm('Delete?'))alert('Deleted')`)}</td>
+    </tr>`).join('');
+}
+function filterAppt(f, el) {
+  apptFilter = f;
+  document.querySelectorAll('#apptFilters .filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderApptTable(f);
+}
+function setApptView(view) {
+  if (view === 'list') {
+    document.getElementById('apptListView').style.display = 'block';
+    document.getElementById('apptCalView').style.display = 'none';
+    document.getElementById('listViewBtn').classList.add('active');
+    document.getElementById('calViewBtn').classList.remove('active');
+  } else {
+    document.getElementById('apptListView').style.display = 'none';
+    document.getElementById('apptCalView').style.display = 'block';
+    document.getElementById('listViewBtn').classList.remove('active');
+    document.getElementById('calViewBtn').classList.add('active');
+    renderCalendar();
+  }
+}
+
+// ===== CALENDAR =====
+function renderCalendar() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonthLabel').textContent = months[calDate.getMonth()] + ' ' + calDate.getFullYear();
+  const grid = document.getElementById('calGrid');
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = days.map(d => `<div class="cal-day-header">${d}</div>`).join('');
+  const firstDay = new Date(calDate.getFullYear(), calDate.getMonth(), 1).getDay();
+  const totalDays = new Date(calDate.getFullYear(), calDate.getMonth()+1, 0).getDate();
+  const prevDays = new Date(calDate.getFullYear(), calDate.getMonth(), 0).getDate();
+  for (let i = firstDay - 1; i >= 0; i--) {
+    html += `<div class="cal-day other-month"><div class="cal-day-num">${prevDays-i}</div></div>`;
+  }
+  const today = new Date();
+  const yr = calDate.getFullYear(), mo = calDate.getMonth()+1;
+  for (let d = 1; d <= totalDays; d++) {
+    const dateStr = `${yr}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayAppts = appointments.filter(a => a.date === dateStr);
+    const isToday = today.getDate()===d && today.getMonth()===calDate.getMonth() && today.getFullYear()===calDate.getFullYear();
+    html += `<div class="cal-day${isToday?' today':''}"><div class="cal-day-num">${d}</div>${dayAppts.map(a=>`<div class="cal-event" style="background:${a.color}22;color:${a.color}">${a.patient}</div>`).join('')}</div>`;
+  }
+  const remaining = 42 - firstDay - totalDays;
+  for (let d = 1; d <= remaining && remaining < 14; d++) {
+    html += `<div class="cal-day other-month"><div class="cal-day-num">${d}</div></div>`;
+  }
+  grid.innerHTML = html;
+}
+function changeCalMonth(dir) { calDate.setMonth(calDate.getMonth()+dir); renderCalendar(); }
+
+// ===== MEDICAL RECORDS =====
+function renderRecords(search, dept, status) {
+  const tbody = document.getElementById('recordsBody');
+  if (!tbody) return;
+  let data = [...patients];
+  if (search) data = data.filter(p => p.name.toLowerCase().includes(search.toLowerCase()) || p.id.toLowerCase().includes(search.toLowerCase()) || p.doctor.toLowerCase().includes(search.toLowerCase()));
+  if (dept) data = data.filter(p => p.department === dept);
+  if (status) data = data.filter(p => p.status === status);
+  tbody.innerHTML = data.length ? data.map(p => `
+    <tr>
+      <td style="font-weight:600;color:var(--blue)">${p.id}</td>
+      <td><div class="patient-cell">${avatarEl(p.avatar,p.color)}<div><div class="patient-name">${p.name}</div><div class="patient-id">${p.email}</div></div></div></td>
+      <td>${p.age} / ${p.gender}</td>
+      <td>${p.department}</td>
+      <td style="color:var(--text-secondary)">${p.doctor}</td>
+      <td style="color:var(--text-secondary)">${p.lastVisit}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td>${actionBtns(`viewPatient('${p.id}')`,`editPatient('${p.id}')`,`deletePatient('${p.id}')`)}</td>
+    </tr>`).join('') : `<tr><td colspan="8"><div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-text">No patients found</div><div class="empty-state-sub">Try a different search term</div></div></td></tr>`;
+}
+let _recordDept='', _recordStatus='';
+function filterRecords(v) { recordsSearch=v; renderRecords(v,_recordDept,_recordStatus); }
+function filterRecordsDept(v) { _recordDept=v; renderRecords(recordsSearch,v,_recordStatus); }
+function filterRecordsStatus(v) { _recordStatus=v; renderRecords(recordsSearch,_recordDept,v); }
+
+// ===== PRESCRIPTIONS =====
+function renderRx(filter) {
+  filter = filter || rxFilter;
+  const grid = document.getElementById('rxGrid');
+  if (!grid) return;
+  const data = filter === 'all' ? prescriptions : prescriptions.filter(r => r.status === filter);
+  grid.innerHTML = data.map(r => `
+    <div class="rx-card">
+      <div class="rx-header">
+        <div class="rx-id-row">
+          <span class="rx-icon">💊</span>
+          <div>
+            <div class="rx-id">${r.id}</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:2px">${r.patient}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${statusBadge(r.status)}
+          <div class="action-btns">
+            <button class="action-btn" data-tooltip="Print">🖨</button>
+            <button class="action-btn" data-tooltip="Edit">✏️</button>
+            <button class="action-btn delete" data-tooltip="Delete">🗑</button>
+          </div>
+        </div>
+      </div>
+      <hr class="rx-divider" />
+      <div class="rx-meta">
+        <div class="rx-meta-item"><span class="rx-meta-label">Doctor</span><span class="rx-meta-value">${r.doctor}</span></div>
+        <div class="rx-meta-item"><span class="rx-meta-label">Date Issued</span><span class="rx-meta-value">${r.dateIssued}</span></div>
+        <div class="rx-meta-item"><span class="rx-meta-label">Duration</span><span class="rx-meta-value">${r.duration}</span></div>
+        <div class="rx-meta-item"><span class="rx-meta-label">Refills</span><span class="rx-meta-value">${r.refills}</span></div>
+      </div>
+      <div class="rx-meds-label">Medications</div>
+      <div class="rx-meds">${r.medications.map(m=>`<span class="med-chip">${m}</span>`).join('')}</div>
+    </div>`).join('');
+}
+function filterRx(f, el) {
+  rxFilter = f;
+  el.closest('.filter-tabs').querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderRx(f);
+}
+
+// ===== BILLING =====
+function renderBilling(filter) {
+  filter = filter || billingFilter;
+  const tbody = document.getElementById('billingBody');
+  if (!tbody) return;
+  const data = filter === 'all' ? billing : billing.filter(b => b.status === filter);
+  tbody.innerHTML = data.map(b => {
+    const amtCls = b.status==='Paid'?'amount-paid':b.status==='Partial'?'amount-partial':'amount-overdue';
+    return `<tr>
+      <td style="font-weight:700;color:var(--blue)">${b.id}</td>
+      <td><div class="patient-cell">${avatarEl(b.avatar,b.color)}<span class="patient-name">${b.patient}</span></div></td>
+      <td style="color:var(--text-secondary);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${b.services}">${b.services}</td>
+      <td style="color:var(--text-secondary)">${b.date}</td>
+      <td style="font-weight:600">$${b.total.toLocaleString()}</td>
+      <td class="${amtCls}">$${b.paid.toLocaleString()}</td>
+      <td>${statusBadge(b.status)}</td>
+      <td><span class="badge badge-gray">${b.method}</span></td>
+      <td><div class="action-btns">
+        <button class="action-btn" data-tooltip="View">👁</button>
+        <button class="action-btn" data-tooltip="Print">🖨</button>
+        <button class="action-btn" data-tooltip="Edit">✏️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function filterBilling(f, el) {
+  billingFilter = f;
+  el.closest('.filter-tabs').querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderBilling(f);
+}
+
+// ===== REPORTS =====
+function initReports() {
+  destroyChart('repRevenue');
+  const rr = document.getElementById('reportRevenueChart');
+  if (rr) {
+    charts['repRevenue'] = new Chart(rr, {
+      type: 'bar',
+      data: {
+        labels: ['Sep','Oct','Nov','Dec','Jan','Feb'],
+        datasets: [{
+          label:'Revenue ($)', data:[38000,44000,52000,71000,32000,48290],
+          backgroundColor:['rgba(26,115,232,.15)','rgba(26,115,232,.15)','rgba(26,115,232,.15)','rgba(26,115,232,.15)','rgba(26,115,232,.15)','rgba(26,115,232,.85)'],
+          borderColor:'#1a73e8', borderWidth:2, borderRadius:6
+        }]
+      },
+      options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'$'+v.toLocaleString(),font:{size:10}}},x:{grid:{display:false}}}}
+    });
+  }
+  destroyChart('repDept');
+  const rd = document.getElementById('reportDeptChart');
+  if (rd) {
+    charts['repDept'] = new Chart(rd, {
+      type: 'bar',
+      data: {
+        labels: ['Cardiology','Endocrinology','Pulmonology','Neurology','Orthopedics','Other'],
+        datasets: [{ label:'Appointments', data:[89,58,48,38,32,77], backgroundColor:['#1a73e8','#7c3aed','#22c55e','#f59e0b','#ef4444','#0891b2'], borderRadius:6 }]
+      },
+      options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{ticks:{font:{size:10}}}}}
+    });
+  }
+  destroyChart('repPay');
+  const rp = document.getElementById('reportPayChart');
+  if (rp) {
+    charts['repPay'] = new Chart(rp, {
+      type: 'doughnut',
+      data: {
+        labels: ['Insurance','Cash','Card'],
+        datasets: [{ data:[52,28,20], backgroundColor:['#1a73e8','#22c55e','#f59e0b'], borderWidth:0, hoverOffset:6 }]
+      },
+      options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{position:'right',labels:{font:{size:11}}}},cutout:'60%'}
+    });
+  }
+  destroyChart('repGrowth');
+  const rg = document.getElementById('reportGrowthChart');
+  if (rg) {
+    charts['repGrowth'] = new Chart(rg, {
+      type: 'line',
+      data: {
+        labels: ['Sep','Oct','Nov','Dec','Jan','Feb'],
+        datasets: [{ label:'New Patients', data:[42,55,68,81,47,62], borderColor:'#7c3aed', backgroundColor:'rgba(124,58,237,0.08)', tension:0.4, fill:true, pointBackgroundColor:'#7c3aed', pointRadius:4 }]
+      },
+      options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:10}}},x:{grid:{display:false}}}}
+    });
+  }
+}
+
+// ===== USERS =====
+function renderUsers(filter) {
+  filter = filter || userFilter;
+  const tbody = document.getElementById('usersBody');
+  if (!tbody) return;
+  const data = filter === 'all' ? users : users.filter(u => u.role === filter);
+  tbody.innerHTML = data.map(u => `
+    <tr>
+      <td><div class="patient-cell">${avatarEl(u.initials,u.color)}<div><div class="patient-name">${u.name}</div><div class="patient-id">${u.id}</div></div></div></td>
+      <td style="color:var(--text-secondary)">${u.email}</td>
+      <td>${statusBadge(u.role)}</td>
+      <td>${u.department}</td>
+      <td>${statusBadge(u.status)}</td>
+      <td style="color:var(--text-secondary);font-size:12.5px">${u.createdAt}</td>
+      <td>${actionBtns(`alert('Viewing ${u.name}')`,`alert('Editing ${u.id}')`,`if(confirm('Delete user?'))alert('Deleted')`)}</td>
+    </tr>`).join('');
+}
+function filterUsers(f, el) {
+  userFilter = f;
+  el.closest('.filter-tabs').querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderUsers(f);
+}
+
+// ===== PATIENT ACTIONS =====
+function viewPatient(id) {
+  const p = patients.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('viewPatientTitle').textContent = '👤 ' + p.name;
+  document.getElementById('viewPatientBody').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:16px;background:var(--main-bg);border-radius:10px">
+      ${avatarEl(p.avatar, p.color, 52)}
+      <div>
+        <div style="font-size:17px;font-weight:700">${p.name}</div>
+        <div style="font-size:13px;color:var(--text-secondary)">${p.id} · ${p.age} yrs · ${p.gender}</div>
+        <div style="margin-top:6px">${statusBadge(p.status)}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px">Department</div><div style="font-weight:600;margin-top:3px">${p.department}</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px">Doctor</div><div style="font-weight:600;margin-top:3px">${p.doctor}</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px">Phone</div><div style="font-weight:600;margin-top:3px">${p.phone}</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px">Email</div><div style="font-weight:600;margin-top:3px">${p.email}</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px">Last Visit</div><div style="font-weight:600;margin-top:3px">${p.lastVisit}</div></div>
+    </div>`;
+  document.getElementById('viewPatientModal').style.display = 'flex';
+}
+function editPatient(id) { alert('Editing patient ' + id); }
+function deletePatient(id) { if (confirm('Delete patient ' + id + '?')) alert('Patient deleted.'); }
+
+// ===== MODALS =====
+function openScheduleModal() { document.getElementById('scheduleModal').style.display = 'flex'; }
+function openAddPatientModal() { document.getElementById('addPatientModal').style.display = 'flex'; }
+function openAddUserModal() { document.getElementById('addUserModal').style.display = 'flex'; }
+function openAddInvoiceModal() { document.getElementById('addInvoiceModal').style.display = 'flex'; }
+function openAddRxModal() { document.getElementById('addRxModal').style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function closeModalOnOverlay(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+function saveAppointment() {
+  closeModal('scheduleModal');
+  alert('Appointment scheduled successfully!');
+}
+function savePatient() {
+  const name = document.getElementById('newPatientName').value.trim();
+  if (!name) { alert('Please enter patient name'); return; }
+  closeModal('addPatientModal');
+  alert('Patient "' + name + '" added successfully!');
+}
+function saveUser() {
+  const name = document.getElementById('newUserName').value.trim();
+  if (!name) { alert('Please enter user name'); return; }
+  closeModal('addUserModal');
+  alert('User "' + name + '" added successfully!');
+}
+
+// ===== SETTINGS =====
+function updatePassword() {
+  const cp = document.getElementById('currentPass').value;
+  const np = document.getElementById('newPass').value;
+  const cfp = document.getElementById('confirmPass').value;
+  if (!cp || !np || !cfp) { alert('Please fill all password fields.'); return; }
+  if (np !== cfp) { alert('New password and confirmation do not match.'); return; }
+  if (np.length < 8) { alert('Password must be at least 8 characters.'); return; }
+  document.getElementById('currentPass').value = '';
+  document.getElementById('newPass').value = '';
+  document.getElementById('confirmPass').value = '';
+  alert('Password updated successfully!');
+}
+
+// ===== LOGOUT =====
+function handleLogout() {
+  if (confirm('Are you sure you want to logout?')) {
+    alert('Logged out. Redirecting to login...');
+  }
+}
+
+// ===== KEYBOARD SHORTCUTS =====
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    ['scheduleModal','addPatientModal','addUserModal','addInvoiceModal','addRxModal','viewPatientModal'].forEach(closeModal);
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('globalSearch').focus();
+  }
+});
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', function() {
+  initDashboard();
+});
+</script>
+</body>
+</html>

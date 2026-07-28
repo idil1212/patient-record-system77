@@ -1,0 +1,75 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Patient {
+  id           String        @id @default(uuid())
+  patientId    String        @unique // e.g. P-001
+  name         String
+  email        String?
+  age          Int
+  gender       String
+  department   String
+  doctor       String
+  status       String
+  color        String?
+  avatar       String?
+  lastVisit    String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  appointments Appointment[]
+  billing      Billing[]
+  prescriptions Prescription[]
+}
+
+model Appointment {
+  id        String   @id @default(uuid())
+  appId     String   @unique // e.g. A-001
+  patient   String
+  patientId String // FK to Patient.patientId conceptually, or just the string
+  doctor    String
+  date      String
+  time      String
+  type      String
+  status    String
+  Patient   Patient  @relation(fields: [patientId], references: [patientId], onDelete: Cascade)
+}
+
+model Billing {
+  id        String   @id @default(uuid())
+  invoiceId String   @unique // e.g. INV-001
+  patient   String
+  patientId String // FK to Patient.patientId
+  amount    Float
+  date      String
+  status    String
+  Patient   Patient  @relation(fields: [patientId], references: [patientId], onDelete: Cascade)
+}
+
+model Prescription {
+  id        String   @id @default(uuid())
+  rxId      String   @unique // e.g. RX-1234
+  patient   String
+  patientId String // FK to Patient.patientId
+  doctor    String
+  date      String
+  medications String // Store as JSON string or comma-separated
+  Patient   Patient  @relation(fields: [patientId], references: [patientId], onDelete: Cascade)
+}
+
+model User {
+  id           String   @id @default(uuid())
+  userId       String   @unique // e.g. U-001
+  name         String
+  email        String   @unique
+  role         String
+  status       String
+  lastLogin    String?
+  passwordHash String?
+}
